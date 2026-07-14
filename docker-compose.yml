@@ -1,0 +1,58 @@
+version: '3'
+
+services:
+  # Base de datos para Keycloak
+  postgres-keycloak:
+    image: docker.io/library/postgres:15
+    container_name: postgres-keycloak
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: password123
+    ports:
+      - "5432:5432"
+
+  # Nuestro Servidor de Identidad (Keycloak)
+  keycloak:
+    image: quay.io/keycloak/keycloak:22.0
+    container_name: keycloak
+    command: start-dev
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres-keycloak:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: password123
+    ports:
+      - "8080:8080" # Consola de administración de Keycloak
+    depends_on:
+      - postgres-keycloak
+
+  # El Gateway (Kong)
+  kong:
+    image: kong:3.4
+    container_name: kong-gateway
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /usr/local/kong/declarative/kong.yml
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_ADMIN_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_LISTEN: 0.0.0.0:8001, 0.0.0.0:8444 ssl
+    volumes:
+      - ./kong/kong.yml:/usr/local/kong/declarative/kong.yml:z
+    ports:
+      - "8000:8000"
+      - "8001:8001"
+    depends_on:
+      - keycloak
+
+  # Tu Servicio de Catálogo (Usa el puerto 8081 para no chocar con Keycloak)
+  servicio-mock:
+    image: docker.io/mendhak/http-https-echo:latest
+    container_name: servicio-catalogo
+    ports:
+      - "8081:8080"
+

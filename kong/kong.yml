@@ -1,0 +1,28 @@
+_format_version: "3.0"
+_transform: true
+
+services:
+  - name: servicio-catalogo
+    url: http://192.168.1.8:8081  # Apunta al puerto del mock
+    routes:
+      - name: ruta-catalogo
+        paths:
+          - /catalogo
+        plugins:
+          - name: jwt
+            config:
+              key_claim_name: iss
+
+consumers:
+  - username: keycloak-user
+
+jwt_secrets:
+  - consumer: keycloak-user
+    # El emisor del token (iss) que generará Keycloak
+    key: "http://192.168.1.8:8080/realms/master"
+    # Le decimos a Kong dónde ir a buscar las llaves públicas para validar la firma de Keycloak
+    algorithm: RS256
+    rsa_public_key: |
+      -----BEGIN PUBLIC KEY-----
+      MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoJ+iq9umGXItKgyHwUEALsh87JbMF/XqW7T4D34h3hxkMEe3etI22K3f3C1+WE8b7L0SbMc3WFN1Qkdj6sl0QTFdWHjEHvtBj91KDPgDARxIxtPHjqxdXGOaiwrEJQsqsN3kbbCb9qEPXPYPfssvTEVjO2xx0qfuahGvs0Dw7M0KD3t7YeFdyRrP7weDeobk5AtRRSVfNv4EaLgXin08Dqt+mdlRZu26a1ogvlBc/SB137+9CBT4DJxh9hojmehKEh7Z0si2sDm+A34TKyUUiZVVQK7MMAI7Y2JqYRuUGmW1KDrMFif/Nlpopmv7W72nlgFGc3BPShEDHhngeVC3ywIDAQAB
+      -----END PUBLIC KEY-----

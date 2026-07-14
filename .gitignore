@@ -1,0 +1,10 @@
+# Base de datos local (si decides guardar los datos de postgres en un volumen local)
+postgres_data/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Archivos de entorno que puedan contener credenciales sensibles a futuro
+.env
+*.pem
